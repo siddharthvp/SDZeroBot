@@ -110,7 +110,7 @@ process.chdir(__dirname);
 			log(`[E] tableInfo[${page.title}] undefined`);
 			continue;
 		}
-		tableInfo[page.title].extract = TextExtractor.getExtract(text, 250, 500);
+		tableInfo[page.title].extract = TextExtractor.getExtract(text, 200, 400);
 		// NOTE: additional processing of extracts at the end of createSubpage() function
 		if (tableInfo[page.title].extract === '') { // empty extract is suspicious
 			if (/^\s*#redirect/i.test(text)) { // check if it's a redirect
@@ -241,7 +241,7 @@ process.chdir(__dirname);
 
 	let replagMessage = sql ? sql.makeReplagMessage(12) : '';
 
-	var createSubpage = function(topic) {
+	var createSubpage = function(topic, useExcerpts = true) {
 		var pagetitle = topic;
 		var content = '';
 		if (isStarred(topic)) {
@@ -300,7 +300,7 @@ ${replagMessage}
 			content += `|-
 | ${tabledata.creation_date}
 | ${articleString}
-| ${['Culture/Biography', 'Culture/Sports'].includes(pagetitle) ? '' : tabledata.extract || ''}
+| ${!useExcerpts ? '' : tabledata.extract || ''}
 | ${classString}
 | ${editorString}
 | ${page.issues}
@@ -312,15 +312,15 @@ ${replagMessage}
 		content = TextExtractor.finalSanitise(content);
 
 		// preempt contenttoobig error from API (occurs if wikitext is over 2 MB)
-		if (content.length > 2_097_152) {
-			let err = new Error('Page size too large for ' + pagetitle + ' (' + content.length + ') bytes, max 2 MB allowed.');
-			return Promise.reject(err);
+		if (Buffer.byteLength(content) > 2_097_152 && useExcerpts) {
+			// Try without using excerpts
+			return createSubpage(topic, false);
 		}
 
 		return bot.save('User:SDZeroBot/NPP sorting/' + pagetitle, content, 'Updating report');
 	};
 
-	const result = await bot.batchOperation(Object.keys(sorter), createSubpage, 1);
+	const result = await bot.batchOperation(Object.keys(sorter), topic => createSubpage(topic), 1);
 	if (Object.keys(result.failures).length) {
 		for (const [topic, err] of Object.entries(result.failures)) {
 			log(`[E] Failed to create subpage for ${topic}`);
