@@ -251,7 +251,8 @@ process.chdir(__dirname);
 				`{{Special:PrefixIndex/User:SDZeroBot/NPP sorting/${pagetitle}/|stripprefix=1}}\n\n`;
 			}
 		}
-		content += `{{User:SDZeroBot/NPP sorting/header|count=${sorter[topic].length}|date=${accessdate}|ts=~~~~~}}
+		var skipExcerptsParam = useExcerpts ? '' : '|skip_excerpts=1';
+		content += `{{User:SDZeroBot/NPP sorting/header|count=${sorter[topic].length}|date=${accessdate}${skipExcerptsParam}|ts=~~~~~}}
 ${replagMessage}
 {| class="wikitable sortable"
 |-
