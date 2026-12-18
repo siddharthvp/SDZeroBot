@@ -252,17 +252,20 @@ process.chdir(__dirname);
 			}
 		}
 		var skipExcerptsParam = useExcerpts ? '' : '|skip_excerpts=1';
-		content += `{{User:SDZeroBot/NPP sorting/header|count=${sorter[topic].length}|date=${accessdate}${skipExcerptsParam}|ts=~~~~~}}
-${replagMessage}
-{| class="wikitable sortable"
-|-
-! scope="col" style="width: 5em;" | Created
-! scope="col" style="width: 15em;" | Article
-! Extract
-! scope="col" style="width: 3em;" | Class
-! scope="col" style="width: 10em;" | Creator (# edits)
-! scope="col" style="width: 4em;" | Notes
-`;
+		content += `{{User:SDZeroBot/NPP sorting/header|count=${sorter[topic].length}|date=${accessdate}${skipExcerptsParam}|ts=~~~~~}}\n`;
+		if (replagMessage) {
+			content += replagMessage + '\n';
+		}
+
+		var table = new Mwn.Table();
+		table.addHeaders([
+			`scope="col" style="width: 5em;" | Created`,
+			`scope="col" style="width: 15em;" | Article`,
+			`Excerpt`,
+			`scope="col" style="width: 3em;" | Class`,
+			`scope="col" style="width: 10em;" | Creator (# edits)`,
+			`scope="col" style="width: 4em;" | Notes`,
+		].toSpliced(2, useExcerpts ? 0 : 1));
 
 		sorter[topic].forEach(function(page) {
 			var tabledata = tableInfo[page.title];
@@ -298,19 +301,18 @@ ${replagMessage}
 				articleString += ` <small>(${tabledata.shortdesc})</small>`;
 			}
 
-			content += `|-
-| ${tabledata.creation_date}
-| ${articleString}
-| ${!useExcerpts ? '' : tabledata.extract || ''}
-| ${classString}
-| ${editorString}
-| ${page.issues}
-`;
+			table.addRow([
+				tabledata.creation_date,
+				articleString,
+				tabledata.extract || '',
+				classString,
+				editorString,
+				page.issues,
+			].toSpliced(2, useExcerpts ? 0 : 1));
 		});
 
-		content += `|}\n<span style="font-style: italic; font-size: 85%;">Last updated by [[User:SDZeroBot|SDZeroBot]] <sup>''[[User:SD0001|operator]] / [[User talk:SD0001|talk]]''</sup> at ~~~~~</span>`;
-
-		content = TextExtractor.finalSanitise(content);
+		content += TextExtractor.finalSanitise(table.getText()) + '\n';
+		content += `<span style="font-style: italic; font-size: 85%;">Last updated by [[User:SDZeroBot|SDZeroBot]] <sup>''[[User:SD0001|operator]] / [[User talk:SD0001|talk]]''</sup> at ~~~~~</span>`;
 
 		// preempt contenttoobig error from API (occurs if wikitext is over 2 MB)
 		if (Buffer.byteLength(content) > 2_097_152 && useExcerpts) {
