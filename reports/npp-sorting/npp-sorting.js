@@ -251,8 +251,12 @@ process.chdir(__dirname);
 				`{{Special:PrefixIndex/User:SDZeroBot/NPP sorting/${pagetitle}/|stripprefix=1}}\n\n`;
 			}
 		}
-		var skipExcerptsParam = useExcerpts ? '' : '|skip_excerpts=1';
-		content += `{{User:SDZeroBot/NPP sorting/header|count=${sorter[topic].length}|date=${accessdate}${skipExcerptsParam}|ts=~~~~~}}\n`;
+		content += Mwn.template('User:SDZeroBot/NPP sorting/header', {
+			count: String(sorter[topic].length), // String() cast to avoid 0 causing the param to be skipped
+			date: accessdate,
+			skip_excerpts: useExcerpts ? '' : '1',
+			ts: '~~~~~',
+		}) + '\n';
 		if (replagMessage) {
 			content += replagMessage + '\n';
 		}
