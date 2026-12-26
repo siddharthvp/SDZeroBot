@@ -5,8 +5,8 @@
 - {schedule: "0 2,10,18 * * *", name: "job-afc", mem: "256Mi", command: "~/SDZeroBot/job reports/afc-sorting/afc-sorting.js", image: "node20", emails: "onfailure"}
 - {schedule: "15 2,10,18 * * *", name: "job-pafc", mem: "256Mi", command: "~/SDZeroBot/job reports/pending-afc.js", image: "node20", emails: "onfailure"}
 - {schedule: "0 1,13 * * *", name: "job-npp", mem: "1024Mi", command: "~/SDZeroBot/job reports/npp-sorting/npp-sorting.js", image: "node20", emails: "onfailure"}
-- {schedule: "30 0,4,8,12,16,20 * * *", name: "job-prod", mem: "256Mi", command: "~/SDZeroBot/job reports/prod-sorting/prod-sorting.js", image: "node20", emails: "onfailure"}
-- {schedule: "30 1,5,9,13,17,21 * * *", name: "job-afd", mem: "256Mi", command: "~/SDZeroBot/job reports/afd-sorting/afd-sorting.js", image: "node20", emails: "onfailure"}
+- {schedule: "30 0,4,8,12,16,20 * * *", name: "job-prod", mem: "256Mi", command: "~/SDZeroBot/job reports/prod-sorting/prod-sorting.js", image: "node20", emails: "onfailure", timeout: 3600}
+- {schedule: "30 1,5,9,13,17,21 * * *", name: "job-afd", mem: "256Mi", command: "~/SDZeroBot/job reports/afd-sorting/afd-sorting.js", image: "node20", emails: "onfailure", timeout: 3600}
 - {schedule: "0 1 * * *", name: "job-notifier", mem: "256Mi", command: "~/SDZeroBot/job afd-notifications/notifier.js", image: "node20", emails: "onfailure"}
 - {schedule: "18 * * * *", name: "gadgets-sync", mem: "256Mi", command: "~/SDZeroBot/job gadgets-sync/gadgets-sync.js", image: "node20", emails: "onfailure"}
 - {schedule: "3 0 * * *", name: "job-grid", mem: "512Mi", command: "~/SDZeroBot/job reports/grid-afd-prod.js", image: "node20", emails: "onfailure"}
