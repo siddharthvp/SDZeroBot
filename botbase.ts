@@ -26,8 +26,17 @@ export async function sendMail(subject: string, body: string) {
 /** Notify by email on facing unexpected errors, see wikitech.wikimedia.org/wiki/Help:Toolforge/Email */
 export function emailOnError(err: Error, taskname: string, isFatal = true) {
     logFullError(err, isFatal);
-    sendMail(`${taskname} error`, `${taskname} task resulted in the error:\n\n${err.stack}\n`);
-    // exit normally
+    const subject = `${taskname} error`;
+    const body = `${taskname} task resulted in the error:\n\n${err.stack}\n`;
+    sendMail(subject, body).catch(err => {
+        log(`[E] Failed to send email, retrying in 1 second...`);
+        log(err);
+        // Try again once, but don't error out which would cause infinite recursion through the uncaughtException handler.
+        setTimeout(() => sendMail(subject, body).catch(err => {
+            log(`[E] Failed to send email`);
+            log(err);
+        }), 1000);
+    });
 }
 export function logFullError(err: any, isFatal = true) {
     // datetime similar to what mwn log produces, but can't use that directly as mwn may not have loaded
