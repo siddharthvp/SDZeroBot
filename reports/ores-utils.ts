@@ -78,7 +78,10 @@ export async function oresQueryRevisions<T extends keyof Model>(
 			} else {
 				uncachedRevidsSet.add(revid);
 			}
-		}));
+		})).catch(err => {
+			log(`[E] Error fetching ORES data for revid ${revid}: ${err}`);
+			uncachedRevidsSet.add(revid);
+		});
 	}
 	let uncachedRevids = Array.from(uncachedRevidsSet);
 	log(`[i] ${revids.length - uncachedRevids.length} resolved from Redis cache, ${uncachedRevids.length} to be fetched`);
@@ -104,7 +107,9 @@ export async function oresQueryRevisions<T extends keyof Model>(
 						log(`[E] ORES response-level error (revid=${revid}, model=${model}): ${JSON.stringify(data[model].error)}`);
 					} else {
 						oresData[revid][model] = data[model].score.prediction;
-						await redis.set(`ores:${model}:${revid}`, JSON.stringify(data[model].score.prediction), 'PX', 3 * DAY);
+						redis.set(`ores:${model}:${revid}`, JSON.stringify(data[model].score.prediction), 'PX', 3 * DAY).catch(err => {
+							log(`[E] Error writing ORES result to Redis cache (revid=${revid}, model=${model}): ${err}`);
+						});
 					}
 				});
 			});
