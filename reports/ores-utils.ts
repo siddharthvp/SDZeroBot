@@ -2,6 +2,8 @@ import { bot, utils, log } from '../botbase';
 import { createLocalRedisConnection } from '../local-redis.js';
 import { DAY } from '../millis.js';
 
+const ORES_CACHE_TTL = 2.5 * DAY;
+
 /**
  * Common ORES-related utilities used across bot's
  * sortlist tasks.
@@ -70,8 +72,7 @@ export async function oresQueryRevisions<T extends keyof Model>(
 	let uncachedRevidsSet = new Set();
 	for (let revid of revids) {
 		await Promise.all(models.map(async model => {
-			const cachedResult = await redis.get(`ores:${model}:${revid}`);
-			// TODO: reset expiry on cache hit, and then reduce expiry to 1.5 days
+			const cachedResult = await redis.getex(`ores:${model}:${revid}`, 'PX', ORES_CACHE_TTL);
 			if (cachedResult) {
 				oresData[revid] = oresData[revid] || {};
 				oresData[revid][model] = JSON.parse(cachedResult);
@@ -107,7 +108,7 @@ export async function oresQueryRevisions<T extends keyof Model>(
 						log(`[E] ORES response-level error (revid=${revid}, model=${model}): ${JSON.stringify(data[model].error)}`);
 					} else {
 						oresData[revid][model] = data[model].score.prediction;
-						redis.set(`ores:${model}:${revid}`, JSON.stringify(data[model].score.prediction), 'PX', 3 * DAY).catch(err => {
+						redis.set(`ores:${model}:${revid}`, JSON.stringify(data[model].score.prediction), 'PX', ORES_CACHE_TTL).catch(err => {
 							log(`[E] Error writing ORES result to Redis cache (revid=${revid}, model=${model}): ${err}`);
 						});
 					}
